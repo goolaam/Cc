@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Chaos: 30 Levels of Deception</title>
+    <style>
+        :root {
+            --bg: #1a1a1a;
+            --text: #ffffff;
+            --accent: #ff4757;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+        #game-container {
+            text-align: center;
+            padding: 2rem;
+            border: 2px solid #333;
+            border-radius: 15px;
+            background: #2d2d2d;
+            min-width: 350px;
+            position: relative;
+        }
+        .btn {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: transform 0.1s, opacity 0.2s;
+            font-weight: bold;
+        }
+        .btn:active { transform: scale(0.95); }
+        #message { font-size: 1.5rem; margin-bottom: 20px; min-height: 60px; }
+        #level-display { position: absolute; top: 10px; right: 10px; color: #888; }
+        .hidden { display: none; }
+        
+        /* Specific Trick Styles */
+        .fake-cursor {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="level-display">Level: 1/30</div>
+    <div id="game-container">
+        <div id="message">Are you ready to be deceived?</div>
+        <div id="button-area">
+            <button class="btn" id="main-btn" onclick="handleInput(true)" style="background: #2ed573;">START</button>
+        </div>
+    </div>
+    <div id="fake-cursor" class="fake-cursor"></div>
+
+    <script>
+        let currentLevel = 0;
+        const totalLevels = 30;
+        const msg = document.getElementById('message');
+        const btnArea = document.getElementById('button-area');
+        const levelDisp = document.getElementById('level-display');
+        const fakeCursor = document.getElementById('fake-cursor');
+
+        const levels = [
+            { t: "Click the GREEN button", c: ["Green", "Red"], ans: 0 },
+            { t: "Click the RED button", c: ["Green", "Red"], ans: 1 },
+            { t: "Click the word BLUE", c: ["Red", "Blue"], ans: 1, note: "Colors swapped" },
+            { t: "Click the color RED", c: ["RED", "BLUE"], colors: ["blue", "red"], ans: 1 },
+            { t: "Don't click anything for 3 seconds", c: ["Click Me"], ans: "wait" },
+            { t: "Click the smallest button", c: ["BIG", "small"], sizes: ["2rem", "0.5rem"], ans: 1 },
+            { t: "Click the button on the LEFT", c: ["RIGHT", "LEFT"], ans: 1 },
+            { t: "The answer is 4+4", c: ["7", "8", "9"], ans: 1 },
+            { t: "Click the color YELLOW", c: ["YELLOW", "PURPLE"], colors: ["purple", "yellow"], ans: 1 },
+            { t: "Click the button that says 'BLUE'", c: ["GREEN", "BLUE"], colors: ["blue", "green"], ans: 1 },
+            { t: "Click anywhere BUT the button", c: ["BUTTON"], ans: "background" },
+            { t: "Wait for the button to turn RED, then click", c: ["WAIT..."], ans: "timer" },
+            { t: "Quick! Click the button!", move: true, c: ["CLICK"], ans: 0 },
+            { t: "Click the square", c: ["Circle", "Square"], shapes: ["50%", "0%"], ans: 1 },
+            { t: "Which is heavier: 1kg Lead or 1kg Feathers?", c: ["Lead", "Feathers", "Equal"], ans: 2 },
+            { t: "Click the word 'YELLOW' printed in Blue", c: ["YELLOW", "YELLOW"], colors: ["blue", "yellow"], ans: 0 },
+            { t: "Click the button that disappeared", c: ["", ""], ans: 0, invisible: true },
+            { t: "Press the 'S' key on your keyboard", c: ["Click"], ans: "keyS" },
+            { t: "Reverse Psychology: Don't click the RIGHT button", c: ["LEFT", "RIGHT"], ans: 0 },
+            { t: "Click the bottom button", c: ["TOP", "BOTTOM"], ans: 1, swapPos: true },
+            { t: "Follow the fake cursor", c: ["HERE"], ans: 0, fakeMouse: true },
+            { t: "Click the button that is NOT Green", c: ["GREEN", "GREEN", "ORANGE"], colors: ["green", "green", "green"], ans: 2 },
+            { t: "What level is this?", c: ["22", "23", "24"], ans: 1 },
+            { t: "Click the button that matches the background", c: ["VISIBLE", "GHOST"], colors: ["white", "#2d2d2d"], ans: 1 },
+            { t: "Click the word 'START'", c: ["END", "BEGIN", "START"], ans: 2 },
+            { t: "Type the word 'WIN'", c: ["CLICK"], ans: "typeWin" },
+            { t: "Click the odd one out", c: ["O", "O", "0", "O"], ans: 2 },
+            { t: "Ignore the text: Click RED", c: ["BLUE", "RED"], colors: ["red", "blue"], ans: 0 },
+            { t: "Click the 'Close' button [X]", c: ["X", "OK"], ans: 0 },
+            { t: "Final Level: Click the truth", c: ["I am tricked", "I am smart"], ans: 0 }
+        ];
+
+        function loadLevel() {
+            if (currentLevel >= totalLevels) {
+                msg.innerHTML = "CONGRATULATIONS. Your brain is broken.";
+                btnArea.innerHTML = `<button class="btn" onclick="location.reload()">RESTART</button>`;
+                return;
+            }
+
+            const data = levels[currentLevel];
+            levelDisp.innerText = `Level: ${currentLevel + 1}/30`;
+            msg.innerText = data.t;
+            btnArea.innerHTML = "";
+            fakeCursor.style.display = "none";
+            document.onkeydown = null;
+
+            if (data.ans === "wait") {
+                let timer = setTimeout(() => nextLevel(), 3000);
+                createButtons(data, () => { clearTimeout(timer); gameOver(); });
+            } else if (data.ans === "timer") {
+                let btn = document.createElement('button');
+                btn.className = "btn";
+                btn.innerText = data.c[0];
+                btn.style.background = "gray";
+                btnArea.appendChild(btn);
+                setTimeout(() => {
+                    btn.style.background = "red";
+                    btn.onclick = () => nextLevel();
+                }, 2000);
+            } else if (data.ans === "keyS") {
+                document.onkeydown = (e) => { if(e.key.toLowerCase() === 's') nextLevel(); };
+            } else if (data.ans === "typeWin") {
+                let input = "";
+                document.onkeydown = (e) => {
+                    input += e.key.toLowerCase();
+                    if(input.includes("win")) nextLevel();
+                };
+            } else {
+                createButtons(data);
+            }
+        }
+
+        function createButtons(data, failOverride) {
+            data.c.forEach((text, i) => {
+                const b = document.createElement('button');
+                b.className = "btn";
+                b.innerText = text;
+                
+                // Styling Tricks
+                if (data.colors) b.style.color = data.colors[i];
+                if (data.sizes) b.style.fontSize = data.sizes[i];
+                if (data.shapes) b.style.borderRadius = data.shapes[i];
+                if (data.invisible) b.style.opacity = "0";
+
+                b.onclick = () => {
+                    if (failOverride) { failOverride(); return; }
+                    if (i === data.ans) nextLevel();
+                    else gameOver();
+                };
+                
+                if (data.move) {
+                    b.onmouseover = () => {
+                        b.style.position = 'absolute';
+                        b.style.top = Math.random() * 80 + '%';
+                        b.style.left = Math.random() * 80 + '%';
+                    };
+                }
+
+                btnArea.appendChild(b);
+            });
+
+            if (data.ans === "background") {
+                document.body.onclick = (e) => {
+                    if (e.target.tagName !== "BUTTON") nextLevel();
+                };
+            }
+
+            if (data.fakeMouse) {
+                fakeCursor.style.display = "block";
+                window.onmousemove = (e) => {
+                    fakeCursor.style.left = (e.clientX + 100) + "px";
+                    fakeCursor.style.top = (e.clientY + 50) + "px";
+                };
+            }
+        }
+
+        function nextLevel() {
+            document.body.onclick = null;
+            window.onmousemove = null;
+            currentLevel++;
+            loadLevel();
+        }
+
+        function gameOver() {
+            alert("Your brain failed you! Back to Level 1.");
+            currentLevel = 0;
+            loadLevel();
+        }
+
+        function handleInput(start) {
+            if(start) loadLevel();
+        }
+    </script>
+</body>
+</html>
